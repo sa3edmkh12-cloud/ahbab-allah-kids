@@ -1231,12 +1231,13 @@ const _h0=home;home=function(){
  if(S.wrong&&S.wrong.length&&g){const b=document.createElement('button');b.className='all';b.style.cssText='margin:12px 0 0;background:var(--gold);color:#3A2A00';b.textContent='🔁 أخطائي ('+S.wrong.length.toLocaleString('ar-EG')+')';b.onclick=reviewStart;g.parentNode.insertBefore(b,g.nextSibling)}
  if(S.streak&&S.streak.n&&top)top.insertAdjacentHTML('beforeend',"<span class='pill'>🔥 "+S.streak.n.toLocaleString('ar-EG')+"</span>");
 };
-let VO=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices()||[];VO=vs.find(v=>/^ar/i.test(v.lang))||null;return vs.length}catch(e){return 0}}
+let VO=null,NOAR=false,TIPSHOWN=false;
+function pickVoice(){try{const vs=speechSynthesis.getVoices()||[];VO=vs.find(v=>/^ar([-_]|$)/i.test(v.lang||''))||vs.find(v=>/arab|عرب/i.test(v.name||''))||null;NOAR=vs.length>0&&!VO;return vs.length}catch(e){return 0}}
+function voiceTip(){if(TIPSHOWN)return;TIPSHOWN=true;try{const d=document.createElement('div');d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99;background:#17443F;color:#fff;border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.35)';d.innerHTML='🔈 لا يوجد صوت عربي لقراءة الأسئلة على هذا الجهاز.<br>ثبّت تطبيق «خدمات الكلام من Google» ثم حمّل اللغة العربية من: الإعدادات ← إدارة عامة ← تحويل النص إلى كلام.<br><button style="margin-top:8px;padding:6px 14px;border:0;border-radius:10px;background:#F2A900;color:#3A2A00;font:inherit">حسنًا</button>';d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>{try{d.remove()}catch(e){}},14000)}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 function acx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
 function tone(f,d,t){try{if(S.mute)return;const a=acx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),T=a.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(.25,T+.02);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g);g.connect(a.destination);o.start(T);o.stop(T+d+.05)}catch(e){}}
-function speak(t){try{if(S.mute)return;const s=window.speechSynthesis;if(!s)return;const n=pickVoice();if(n&&!VO)return;const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(VO)u.voice=VO;u.rate=.9;u.volume=1;if(s.speaking||s.pending)s.cancel();s.speak(u)}catch(e){}}
+function speak(t){try{if(S.mute)return;const s=window.speechSynthesis;if(!s)return;pickVoice();const u=new SpeechSynthesisUtterance(t);u.lang=VO?String(VO.lang||'ar-SA').replace('_','-'):'ar-SA';if(VO)u.voice=VO;u.rate=.9;u.volume=1;window._u=u;try{s.cancel()}catch(e){}try{s.resume()}catch(e){}setTimeout(()=>{try{s.speak(u)}catch(e){}},90);if(NOAR)voiceTip()}catch(e){}}
 function say(txt,notes){if(S.mute)return;notes.forEach((n,i)=>tone(n,.16,i*.13));speak(txt)}
 let UNL=false;
 function unlockAudio(){acx();if(UNL)return;UNL=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
