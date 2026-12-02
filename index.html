@@ -84,6 +84,14 @@ body{background:radial-gradient(1100px 460px at 50% -140px,rgba(30,138,122,.18),
 .cor{margin-top:12px;background:rgba(46,158,79,.12);border:2px solid var(--ok);color:var(--ok);border-radius:18px;padding:10px 12px;font-weight:800;font-size:18px}
 .cor b{display:block;font-size:24px;color:var(--ink);margin-top:2px}
 @media (prefers-reduced-motion:no-preference){#app>*{animation:fin .3s both}@keyframes fin{from{opacity:0;transform:translateY(8px)}}}
+
+#ovl{position:fixed;inset:0;z-index:100;display:grid;place-items:center;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(900px 500px at 50% -80px,rgba(30,138,122,.28),transparent 70%),var(--bg);transition:opacity .4s}
+#ovl.out{opacity:0;pointer-events:none}
+#ovl .lg{font-size:54px;margin-top:6px}#ovl h1{margin:10px 0 4px}#ovl p{color:var(--sub);max-width:360px;margin:0 auto 16px;font-size:19px}
+.dots{margin:6px 0 16px}.dots i{width:9px;height:9px;border-radius:9px;background:var(--line);display:inline-block;margin:0 4px;transition:all .25s}.dots i.on{background:var(--main);width:26px}
+#ovl .all{max-width:340px;margin:8px auto 0;display:block}.skp{background:none;border:0;color:var(--sub);font-weight:700;margin-top:6px;min-height:44px}
+.bub .mc{flex:none;width:44px;height:44px;line-height:0}
+@media (prefers-reduced-motion:no-preference){@keyframes bob{50%{transform:translateY(-7px)}}#ovl svg,.end .big svg{animation:bob 2.2s ease-in-out infinite}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -1560,6 +1568,26 @@ function gNum(back){
  });
 }
 const _pk=pick;pick=function(b,q){_pk(b,q);if(b.classList.contains('bad')){const c=document.querySelector('.q');if(c&&!c.querySelector('.cor')){c.insertAdjacentHTML('beforeend','<div class="cor">✅ '+(q.kind==='tf'&&q.truth?'بل الإجابة صحيحة:':'الإجابة الصحيحة:')+'<b>'+q.a+'</b></div>');c.querySelector('.cor').scrollIntoView({block:'center',behavior:'smooth'})}}};
+</script>
+<script>
+function mascot(mood,sz){
+ const M={happy:'<path d="M38 64Q50 75 62 64" fill="none" stroke="#6B3E00" stroke-width="3.2" stroke-linecap="round"/>',cheer:'<path d="M36 60Q50 84 64 60Z" fill="#6B3E00"/><path d="M42 72Q50 65 58 72" fill="#E8626B"/>',sad:'<path d="M40 71Q50 62 60 71" fill="none" stroke="#6B3E00" stroke-width="3.2" stroke-linecap="round"/>'}[mood]||'';
+ const E=mood==='sad'?'<ellipse cx="37" cy="48" rx="4" ry="5" fill="#3A2A00"/><ellipse cx="63" cy="48" rx="4" ry="5" fill="#3A2A00"/><path d="M30 39l10 3M70 39l-10 3" stroke="#6B3E00" stroke-width="2.6" stroke-linecap="round"/>':'<ellipse cx="37" cy="48" rx="4" ry="5.5" fill="#3A2A00"/><ellipse cx="63" cy="48" rx="4" ry="5.5" fill="#3A2A00"/><circle cx="38.6" cy="46" r="1.5" fill="#fff"/><circle cx="64.6" cy="46" r="1.5" fill="#fff"/>';
+ const SP=mood==='cheer'?'<path d="M88 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM10 28l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#FFD866"/>':'';
+ return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true"><defs><radialGradient id="mg" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#FFE48A"/><stop offset="1" stop-color="#F2A900"/></radialGradient></defs><circle cx="50" cy="55" r="40" fill="url(#mg)"/><path d="M50 16c-3-9 6-11 10-6-4 0-7 2-10 6zM50 16c3-8-5-10-9-6 3 0 6 2 9 6z" fill="#2E9E4F"/><circle cx="29" cy="62" r="5" fill="#F58A7B" opacity=".55"/><circle cx="71" cy="62" r="5" fill="#F58A7B" opacity=".55"/>${E}${M}${SP}</svg>`;
+}
+function msg(av,m,tip){const bad=/لا بأس/.test(m);$('#m').innerHTML="<div class='bub'><span class='mc'>"+(av==='🐦'?mascot(bad?'sad':'cheer',44):av)+"</span><div><b>"+m+"</b>"+(tip?"<br><small>💡 هل تعلم؟ "+tip+"</small>":"")+"</div></div>"}
+(function(){
+ const ov=document.createElement('div');ov.id='ovl';
+ ov.innerHTML=`<div>${mascot('cheer',150)}<div class="lg">أحباب الله</div><div class="tg">تعلّم وأنت تلعب</div></div>`;
+ document.body.appendChild(ov);
+ const done=()=>{try{localStorage.setItem('ahb_onb','1')}catch(e){}ov.classList.add('out');setTimeout(()=>ov.remove(),450)};
+ const P=[['happy','أهلًا بك! أنا بدر 🌙','سأرافقك في رحلة ممتعة نتعلّم فيها عن ديننا.'],['cheer','٦ أقسام وأسئلة كثيرة','القرآن، السنة، الأنبياء، الصحابة، الغزوات، ومعلومات عامة.'],['cheer','اجمع النجوم 🌟','كل إجابة صحيحة تكبّر نخلتك 🌴 وتفتح لك ألعابًا بمستويات جديدة.']];
+ const step=i=>{const p=P[i];ov.innerHTML=`<div>${mascot(p[0],140)}<h1>${p[1]}</h1><p>${p[2]}</p><div class="dots">${P.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><button class="all" id="nx0">${i===P.length-1?'ابدأ الآن 🚀':'التالي'}</button>${i<P.length-1?'<button class="skp" id="sk0">تخطّي</button>':''}</div>`;$('#nx0').onclick=()=>i===P.length-1?done():step(i+1);const k=$('#sk0');if(k)k.onclick=done};
+ let first=true;try{first=!localStorage.getItem('ahb_onb')}catch(e){}
+ setTimeout(()=>first?step(0):done(),1400);
+ new MutationObserver(()=>{const g=document.querySelector('#app .logo svg');if(g&&!g.dataset.m){const w=document.createElement('span');w.innerHTML=mascot('happy',64);w.firstChild.dataset.m=1;g.replaceWith(w.firstChild)}const b=document.querySelector('#app .end .big');if(b&&!b.querySelector('svg')){b.innerHTML=mascot(/💪/.test(b.textContent)?'happy':'cheer',120)}}).observe($('#app'),{childList:true,subtree:true});
+})();
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
