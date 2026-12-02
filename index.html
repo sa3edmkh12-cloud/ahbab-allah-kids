@@ -64,6 +64,26 @@ button,.cat,.opt,.card{transition:transform .12s,box-shadow .12s}button:active:n
 .q .em{width:112px;height:112px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--card),var(--bg) 75%);border:3px solid var(--line);filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
 .bar{height:14px}.bar i{background:linear-gradient(90deg,var(--gold),#FFD866)}
 .cat span{font-size:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+
+:root{--sh:0 10px 28px -14px rgba(23,68,63,.45),0 2px 6px rgba(23,68,63,.08)}
+body{background:radial-gradient(1100px 460px at 50% -140px,rgba(30,138,122,.18),transparent 70%),var(--bg)}
+.cat,.opt,.q,.palm,.card,.pill,.bub,.arena{box-shadow:var(--sh);border-width:1.5px}
+.q,.palm,.cat{border-radius:26px}.q{padding:20px 18px}
+.cat{background:linear-gradient(180deg,var(--card),var(--bg));padding:16px 10px}
+.opt{border-width:2px;border-radius:20px;padding:14px;font-size:20px;min-height:60px}
+.opt:hover:not(:disabled){border-color:var(--main)}
+.opt.ok,.opt.bad{box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+.all{background:linear-gradient(135deg,var(--main),#17695C);box-shadow:0 12px 22px -12px rgba(30,138,122,.9);border-radius:20px}
+.all.alt{background:linear-gradient(135deg,#FFC93C,var(--gold));color:#3A2A00;box-shadow:0 12px 22px -12px rgba(242,169,0,.9)}
+.next{background:linear-gradient(135deg,#FFC93C,var(--gold));box-shadow:0 10px 20px -12px rgba(242,169,0,.9)}
+.pill{padding:4px 16px}.bar{height:10px}
+.gl{display:grid;gap:12px}
+.gm{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;text-align:right;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:var(--sh)}
+.gm span{font-size:34px}.gm b{font-size:21px}
+.gm small{background:var(--gold);color:#3A2A00;border-radius:99px;padding:2px 12px;font-weight:800}
+.cor{margin-top:12px;background:rgba(46,158,79,.12);border:2px solid var(--ok);color:var(--ok);border-radius:18px;padding:10px 12px;font-weight:800;font-size:18px}
+.cor b{display:block;font-size:24px;color:var(--ink);margin-top:2px}
+@media (prefers-reduced-motion:no-preference){#app>*{animation:fin .3s both}@keyframes fin{from{opacity:0;transform:translateY(8px)}}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -1491,6 +1511,55 @@ try{if(matchMedia('(display-mode: standalone)').matches||document.referrer.index
   if(onHome||!ready){history.back();return}
   home();history.pushState({g:1},'')})}}catch(e){}
 startApp();
+</script>
+<script>
+let gWon=true;
+const ARN=n=>(+n).toLocaleString('ar-EG'),gLv=k=>(S.gl&&S.gl[k])||1,gKey=a=>a===gMem?'m':a===gStar?'s':'n';
+function games(back){
+ const L=[['g1','🧠','لعبة الذاكرة','m',gMem],['g2','⭐','اصطد النجوم','s',gStar],['g3','🔢','رتّب الأرقام','n',gNum]];
+ $('#app').innerHTML=`<div class="top"><button class="home" id="bk">‹ رجوع</button></div><h1>🎮 اختر لعبة</h1><p class="lead">كلما فزت يصبح المستوى التالي أصعب وأمتع.</p><div class="gl">${L.map(g=>`<button class="gm" id="${g[0]}"><span>${g[1]}</span><b>${g[2]}</b><small>المستوى ${ARN(gLv(g[3]))}</small></button>`).join('')}</div>`;
+ $('#bk').onclick=back;L.forEach(g=>$('#'+g[0]).onclick=()=>g[4](()=>games(back)));
+}
+function gEnd(msg,again,back){
+ S.gl=S.gl||{m:1,s:1,n:1};const k=gKey(again),up=gWon;
+ if(up){S.gl[k]=Math.min(12,gLv(k)+1);S.stars++}
+ save();say(up?'أحسنت':'حاول مرة أخرى',up?[523,659,784]:[330,262]);
+ $('#app').innerHTML=`<div class="end"><div class="big pop">${up?'🎉':'💪'}</div><h1>${msg}</h1><p class="lead">${up?'حصلت على نجمة ⭐ وفتحت المستوى '+ARN(S.gl[k])+' 🚀':'قريب جدًا! حاول مرة أخرى للوصول للمستوى التالي'}</p><button class="all" id="ag">${up?'المستوى التالي':'حاول مرة أخرى'}</button><button class="all alt" id="bk">رجوع</button></div>`;
+ $('#ag').onclick=()=>again(back);$('#bk').onclick=back;
+}
+function gMem(back){
+ gWon=true;const L=gLv('m'),n=Math.min(3+L,10),sd=Date.now()%999983,pool=sshuffle(['🌙','⭐','🕌','📖','🕋','🌴','🐪','🌹','☁️','🍇','🌳','🕯️'],sd).slice(0,n),cards=sshuffle(pool.concat(pool),sd+7);
+ let open=[],found=0,moves=0,lock=false;
+ $('#app').innerHTML=`<div class="top"><button class="home" id="bk">‹ رجوع</button><span class="pill" id="mv">الحركات: ٠</span></div><h1>🧠 لعبة الذاكرة</h1><p class="lead">المستوى ${ARN(L)} · ${ARN(n)} أزواج. ابحث عن كل صورتين متشابهتين.</p><div class="mem">${cards.map((e,i)=>`<button class="card" data-i="${i}">❔</button>`).join('')}</div>`;
+ $('#bk').onclick=back;
+ document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i;if(lock||b.classList.contains('up')||b.classList.contains('ok'))return;
+  b.textContent=cards[i];b.classList.add('up');open.push(b);
+  if(open.length===2){moves++;$('#mv').textContent='الحركات: '+ARN(moves);
+   if(open[0].textContent===open[1].textContent){open.forEach(x=>{x.classList.remove('up');x.classList.add('ok')});open=[];found++;tone(784,.15,0);if(found===n)setTimeout(()=>gEnd('أنهيت اللعبة في '+ARN(moves)+' حركة',gMem,back),500)}
+   else{lock=true;setTimeout(()=>{open.forEach(x=>{x.textContent='❔';x.classList.remove('up')});open=[];lock=false},800)}}
+ });
+}
+function gStar(back){
+ const L=gLv('s'),goal=5+L*2,life=Math.max(550,1250-L*90),gap=Math.max(260,520-L*35);let sc=0,t=20,alive=true;
+ $('#app').innerHTML=`<div class="top"><button class="home" id="bk">‹ رجوع</button><span class="pill" id="tm">⏱ ٢٠</span><span class="pill" id="sc">⭐ ٠ / ${ARN(goal)}</span></div><h1>⭐ اصطد النجوم</h1><p class="lead">المستوى ${ARN(L)} · اجمع ${ARN(goal)} نقطة. ⭐ = ١${L>=2?' · 🌙 = ٢':''}${L>=4?' · تجنّب ☁️':''}</p><div class="arena" id="ar"></div>`;
+ const ar=$('#ar'),upd=()=>$('#sc').textContent='⭐ '+ARN(sc)+' / '+ARN(goal);
+ const iv=setInterval(()=>{if(!alive)return;const r=Math.random(),it=L>=4&&r<.2?['☁️',-1]:L>=2&&r<.4?['🌙',2]:['⭐',1],e=document.createElement('button');e.className='star';e.textContent=it[0];e.style.left=Math.random()*80+'%';e.style.top=Math.random()*80+'%';e.onclick=()=>{sc=Math.max(0,sc+it[1]);upd();tone(it[1]<0?220:880,.08,0);e.remove()};ar.appendChild(e);setTimeout(()=>e.remove(),life)},gap);
+ const tm=setInterval(()=>{t--;$('#tm').textContent='⏱ '+ARN(t);if(t<=0){clearInterval(iv);clearInterval(tm);alive=false;gWon=sc>=goal;gEnd('جمعت '+ARN(sc)+' من '+ARN(goal)+' نقطة',gStar,back)}},1000);
+ $('#bk').onclick=()=>{clearInterval(iv);clearInterval(tm);alive=false;back()};
+}
+function gNum(back){
+ gWon=true;const L=gLv('n'),len=Math.min(4+L,12),m=L%3,A=Array.from({length:len},(_,i)=>i+1),seq=m===1?A.slice().reverse():m===2?A.map(x=>x*2):A,t0=Date.now(),ns=sshuffle(seq.slice(),Date.now()%999983);let ix=0;
+ const lab=m===1?'من الأكبر إلى الأصغر':m===2?'الأعداد الزوجية من الأصغر إلى الأكبر':'من الأصغر إلى الأكبر';
+ $('#app').innerHTML=`<div class="top"><button class="home" id="bk">‹ رجوع</button></div><h1>🔢 رتّب الأرقام</h1><p class="lead">المستوى ${ARN(L)} · اضغط الأرقام ${lab} بأسرع ما تستطيع.</p><div class="mem3">${ns.map(n=>`<button class="card" data-n="${n}">${ARN(n)}</button>`).join('')}</div>`;
+ $('#bk').onclick=back;
+ document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{
+  if(b.classList.contains('ok'))return;
+  if(+b.dataset.n===seq[ix]){b.classList.add('ok');tone(660,.08,0);ix++;if(ix>=len)setTimeout(()=>gEnd('أنهيت اللعبة في '+ARN(Math.round((Date.now()-t0)/1000))+' ثانية',gNum,back),400)}
+  else tone(220,.12,0);
+ });
+}
+const _pk=pick;pick=function(b,q){_pk(b,q);if(b.classList.contains('bad')){const c=document.querySelector('.q');if(c&&!c.querySelector('.cor')){c.insertAdjacentHTML('beforeend','<div class="cor">✅ '+(q.kind==='tf'&&q.truth?'بل الإجابة صحيحة:':'الإجابة الصحيحة:')+'<b>'+q.a+'</b></div>');c.querySelector('.cor').scrollIntoView({block:'center',behavior:'smooth'})}}};
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
