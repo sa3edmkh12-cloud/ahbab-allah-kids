@@ -92,6 +92,15 @@ body{background:radial-gradient(1100px 460px at 50% -140px,rgba(30,138,122,.18),
 #ovl .all{max-width:340px;margin:8px auto 0;display:block}.skp{background:none;border:0;color:var(--sub);font-weight:700;margin-top:6px;min-height:44px}
 .bub .mc{flex:none;width:44px;height:44px;line-height:0}
 @media (prefers-reduced-motion:no-preference){@keyframes bob{50%{transform:translateY(-7px)}}#ovl svg,.end .big svg{animation:bob 2.2s ease-in-out infinite}}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.tiles>div{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:12px 6px;text-align:center;box-shadow:var(--sh)}.tiles b{display:block;font-size:28px}.tiles small{color:var(--sub);font-size:14px}
+.pcard{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--sh)}.pcard h3{margin:0 0 10px;font-size:20px}
+.pr{display:flex;align-items:center;gap:10px;margin:8px 0}.pr span{width:112px;font-weight:700}.pr .bar{flex:1;margin:0}.pr b{width:52px;text-align:left}
+.st{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-weight:700}.st select,.tg2{font:inherit;border:2px solid var(--line);border-radius:14px;padding:6px 12px;background:var(--bg);color:var(--ink)}.sub{color:var(--sub)}
+.chart{display:flex;gap:8px;align-items:flex-end;height:140px}.chart>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.chart i{display:block;width:100%;flex:none;background:linear-gradient(180deg,#FFD866,var(--gold));border-radius:8px 8px 4px 4px}.chart small{font-size:12px;color:var(--sub)}.chart b{font-size:12px;min-height:18px}
+.pin{text-align:center;padding-top:10px}.pd{display:flex;justify-content:center;gap:14px;margin:14px 0 22px}.pd i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--main)}.pd i.on{background:var(--main)}
+.kpd{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}.kp{height:68px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:26px;font-weight:800;box-shadow:var(--sh)}.kp:empty{visibility:hidden}
+#lk{position:fixed;inset:0;z-index:101;display:grid;place-items:center;text-align:center;padding:24px;background:var(--bg)}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -1588,6 +1597,40 @@ function msg(av,m,tip){const bad=/لا بأس/.test(m);$('#m').innerHTML="<div c
  setTimeout(()=>first?step(0):done(),1400);
  new MutationObserver(()=>{const g=document.querySelector('#app .logo svg');if(g&&!g.dataset.m){const w=document.createElement('span');w.innerHTML=mascot('happy',64);w.firstChild.dataset.m=1;g.replaceWith(w.firstChild)}const b=document.querySelector('#app .end .big');if(b&&!b.querySelector('svg')){b.innerHTML=mascot(/💪/.test(b.textContent)?'happy':'cheer',120)}}).observe($('#app'),{childList:true,subtree:true});
 })();
+</script>
+<script>
+const PC=[['q','📖','القرآن'],['s','🕊️','السنة'],['p','🌟','الأنبياء'],['c','🤝','الصحابة'],['g','⚔️','الغزوات'],['k','💡','معلومات عامة']];
+const dk=(d=new Date())=>d.toLocaleDateString('en-CA'),LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const _pk2=pick;pick=function(b,q){_pk2(b,q);try{S.cs=S.cs||{};const c=S.cs[q.cat]=S.cs[q.cat]||{a:0,r:0};c.a++;if(b.classList.contains('ok'))c.r++;S.dl=S.dl||{};const k=dk();S.dl[k]=(S.dl[k]||0)+1;Object.keys(S.dl).sort().slice(0,-14).forEach(x=>delete S.dl[x]);save()}catch(e){}};
+function pinPad(t,cb,host){
+ host=host||$('#app');let v='';
+ const draw=()=>{host.innerHTML=`${host.id==='app'?'<button class="home" id="pbk">‹ رجوع</button>':''}<div class="pin"><h1>${t}</h1><div class="pd">${[0,1,2,3].map(i=>`<i class="${i<v.length?'on':''}"></i>`).join('')}</div><div class="kpd">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(n=>`<button class="kp" data-k="${n}">${typeof n==='number'?ARN(n):n}</button>`).join('')}</div></div>`;
+  const bk=host.querySelector('#pbk');if(bk)bk.onclick=home;
+  host.querySelectorAll('.kp').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='')return;if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;draw();if(v.length===4)setTimeout(()=>cb(v),150)})};
+ draw();
+}
+function parents(){const p=LS('ahb_pin');
+ if(!p)return pinPad('اختر رقمًا سريًا من ٤ أرقام 🔒',a=>pinPad('أعد كتابة الرقم للتأكيد',b=>{if(a===b){LS('ahb_pin',a);dash()}else parents()}));
+ const tr=m=>pinPad(m,x=>x===p?dash():tr('الرقم غير صحيح ✋'));tr('أدخل الرقم السري للوالدين 🔒');
+}
+const useO=()=>{let u;try{u=JSON.parse(LS('ahb_use'))}catch(e){}return u&&u.d===dk()?u:{d:dk(),s:0,x:0}},lim=()=>(+LS('ahb_lim')||0)*60;
+function chk(){const L=lim();if(!L)return;const u=useO();if(u.s>=L+u.x)lockUI()}
+setInterval(()=>{if(document.hidden||document.getElementById('lk'))return;const u=useO();u.s+=15;LS('ahb_use',JSON.stringify(u));chk()},15000);setTimeout(chk,1600);
+function lockUI(){if($('#lk'))return;const o=document.createElement('div');o.id='lk';o.innerHTML=`<div id="lkb"><div>${mascot('sad',120)}<h1>انتهى وقت اللعب اليوم 🌙</h1><p class="lead">أحسنت! نكمل غدًا بإذن الله.</p><button class="all alt" id="lkp">للوالدين</button></div></div>`;document.body.appendChild(o);
+ $('#lkp').onclick=()=>{const p=LS('ahb_pin');if(!p){o.remove();return}const tr=m=>pinPad(m,x=>{if(x===p){const u=useO();u.x+=900;LS('ahb_use',JSON.stringify(u));o.remove()}else tr('الرقم غير صحيح ✋')},$('#lkb'));tr('أدخل الرقم لإضافة ١٥ دقيقة')}}
+function dash(){
+ const cs=S.cs||{},dl=S.dl||{},days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('ar-EG',{weekday:'short'}),dl[dk(d)]||0]}),mx=Math.max(5,...days.map(x=>x[1])),tot=days.reduce((a,x)=>a+x[1],0);
+ const rows=PC.map(c=>{const o=cs[c[0]]||{a:0,r:0};return{k:c,a:o.a,pc:o.a?Math.round(o.r/o.a*100):null}}),ok=rows.filter(r=>r.a>=3).sort((a,b)=>b.pc-a.pc);
+ const ins=ok.length>=2?`أقوى قسم: <b>${ok[0].k[2]}</b> · يحتاج تقوية: <b>${ok[ok.length-1].k[2]}</b>`:'العب أكثر لتظهر تحليلات الأقسام.',u=useO(),L=lim()/60;
+ $('#app').innerHTML=`<div class="top"><button class="home" id="pb">‹ العودة للتطبيق</button></div><h1>👨‍👩‍👧 لوحة الوالدين</h1><p class="lead">${ins}</p>
+<div class="tiles"><div><b>${ARN(S.stars||0)}</b><small>⭐ نجوم</small></div><div><b>${ARN(S.right||0)}</b><small>✅ إجابات صحيحة</small></div><div><b>${ARN((S.wrong||[]).length)}</b><small>🔁 للمراجعة</small></div></div>
+<div class="pcard"><h3>آخر ٧ أيام (${ARN(tot)} سؤال)</h3><div class="chart">${days.map(x=>`<div><b>${x[1]?ARN(x[1]):''}</b><i style="height:${Math.max(4,Math.round(x[1]/mx*90))}px"></i><small>${x[0]}</small></div>`).join('')}</div></div>
+<div class="pcard"><h3>أداء الأقسام</h3>${rows.map(r=>`<div class="pr"><span>${r.k[1]} ${r.k[2]}</span><div class="bar"><i style="width:${r.pc||0}%"></i></div><b>${r.pc===null?'—':ARN(r.pc)+'٪'}</b></div>`).join('')}<small class="sub">نسبة الإجابات الصحيحة من الأسئلة التي أجاب عنها الطفل بعد هذا التحديث.</small></div>
+<div class="pcard"><h3>الإعدادات</h3><label class="st">🔊 الصوت<button class="tg2" id="sx">${S.mute?'مغلق':'مفتوح'}</button></label><label class="st">⏱ حد اللعب اليومي<select id="sl">${[0,15,30,45,60,90].map(m=>`<option value="${m}" ${m===L?'selected':''}>${m?ARN(m)+' دقيقة':'بدون حد'}</option>`).join('')}</select></label><small class="sub">وقت اللعب اليوم: ${ARN(Math.round(u.s/60))} دقيقة</small><button class="all alt" id="cp">تغيير الرقم السري</button></div>`;
+ $('#pb').onclick=home;$('#sx').onclick=()=>{S.mute=!S.mute;save();dash()};$('#sl').onchange=e=>{LS('ahb_lim',e.target.value);chk()};
+ $('#cp').onclick=()=>pinPad('الرقم الجديد',a=>pinPad('أعد كتابته للتأكيد',b=>{if(a===b)LS('ahb_pin',a);dash()}));
+}
+const _h3=home;home=function(){_h3();const top=document.querySelector('.top');if(top&&!top.querySelector('.par')){const b=document.createElement('button');b.className='pill par';b.textContent='👨‍👩‍👧';b.setAttribute('aria-label','للوالدين');b.onclick=parents;top.appendChild(b)}};
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
