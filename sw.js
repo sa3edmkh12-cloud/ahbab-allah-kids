@@ -1,4 +1,4 @@
-const CACHE = "ahbab-allah-v6";
+const CACHE = "ahbab-allah-v7";
 const ASSETS = ["./", "./index.html", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
@@ -22,7 +22,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(
     caches.open(CACHE).then(async cache => {
       const cached = await cache.match(req, { ignoreSearch: true });
-      const network = fetch(req).then(res => {
+      const network = fetch(req,{cache:"no-cache"}).then(res => {
         if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone());
         return res;
       }).catch(() => null);
