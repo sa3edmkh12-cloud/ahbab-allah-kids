@@ -1,4 +1,4 @@
-const CACHE = "ahbab-allah-v5";
+const CACHE = "ahbab-allah-v6";
 const ASSETS = ["./", "./index.html", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

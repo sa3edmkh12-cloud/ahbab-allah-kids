@@ -101,6 +101,16 @@ body{background:radial-gradient(1100px 460px at 50% -140px,rgba(30,138,122,.18),
 .pin{text-align:center;padding-top:10px}.pd{display:flex;justify-content:center;gap:14px;margin:14px 0 22px}.pd i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--main)}.pd i.on{background:var(--main)}
 .kpd{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}.kp{height:68px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:26px;font-weight:800;box-shadow:var(--sh)}.kp:empty{visibility:hidden}
 #lk{position:fixed;inset:0;z-index:101;display:grid;place-items:center;text-align:center;padding:24px;background:var(--bg)}
+
+.chip{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:10px 12px;margin-bottom:14px;box-shadow:var(--sh)}
+.ring{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;padding:4px;flex:none}.avc{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--card);font-size:30px}
+.cn{flex:1;display:flex;flex-direction:column;line-height:1.3}.cn small,.prev small{color:var(--sub)}
+.prev{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:12px;margin-bottom:12px;box-shadow:var(--sh)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tb{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:8px 4px;font-weight:700}.tb.on{background:var(--main);color:#fff;border-color:var(--main)}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:10px}.it{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 8px;box-shadow:var(--sh)}.it.on{border-color:var(--main)}.it.no{animation:shk .3s}@keyframes shk{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.it .sw{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--line);font-size:22px}.it small{color:var(--sub);font-weight:700}
+.certimg{width:100%;border-radius:14px;border:1.5px solid var(--line);box-shadow:var(--sh);margin-bottom:10px}
+.cf{position:fixed;top:-14px;width:10px;height:14px;z-index:200;pointer-events:none;animation:cf 1.9s ease-in forwards}@keyframes cf{to{transform:translateY(108vh) rotate(720deg)}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -1631,6 +1641,36 @@ function dash(){
  $('#cp').onclick=()=>pinPad('الرقم الجديد',a=>pinPad('أعد كتابته للتأكيد',b=>{if(a===b)LS('ahb_pin',a);dash()}));
 }
 const _h3=home;home=function(){_h3();const top=document.querySelector('.top');if(top&&!top.querySelector('.par')){const b=document.createElement('button');b.className='pill par';b.textContent='👨‍👩‍👧';b.setAttribute('aria-label','للوالدين');b.onclick=parents;top.appendChild(b)}};
+</script>
+<script>
+const SH={f:[['','بدون إطار',0,'var(--line)'],['f1','ذهبي',10,'#F2A900'],['f2','فيروزي',15,'#17B3B3'],['f3','وردي',20,'#E86A92'],['f4','قوس قزح',40,'conic-gradient(#f2a900,#e86a92,#7b5ea7,#17b3b3,#f2a900)']],t:[['','بدون لقب',0],['t1','مجتهد',10],['t2','بطل صغير',20],['t3','محب القرآن',30],['t4','فارس الإيمان',50],['t5','نجم الإيمان',75]],h:[['','أخضر (الأصلي)',0,''],['h1','أزرق',30,'#2B7BB9'],['h2','بنفسجي',30,'#7B5EA7'],['h3','وردي',30,'#C2557A'],['h4','برتقالي',30,'#D9822B']]};
+const SN={f:'🖼️ إطارات',t:'🏷️ ألقاب',h:'🎨 ثيمات'},avail=()=>(S.stars||0)-(S.spent||0),eqv=k=>SH[k].find(x=>x[0]===((S.eq||{})[k]||''))||SH[k][0];
+function applyTheme(){document.documentElement.style.setProperty('--main',eqv('h')[3]||'')}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const C=['#F2A900','#E86A92','#1E8A7A','#7B5EA7','#17B3B3','#FFD866'];for(let i=0;i<44;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}%;background:${C[i%6]};animation-delay:${Math.random()*.5}s;animation-duration:${1.5+Math.random()}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}}
+function shop(tab){tab=tab||'f';S.own=S.own||{f:[],t:[],h:[]};S.eq=S.eq||{f:'',t:'',h:''};const P=curProfile(),f=eqv('f'),t=eqv('t');
+ $('#app').innerHTML=`<div class="top"><button class="home" id="sb">‹ رجوع</button><span class="pill">⭐ ${ARN(avail())}</span></div><h1>🛍️ متجر النجوم</h1><div class="prev"><span class="ring" style="background:${f[3]}"><span class="avc">${P.av}</span></span><div><b>${P.name}</b><br><small>${t[0]?t[1]:'اجمع النجوم واشترِ ما يعجبك'}</small></div></div><div class="tabs">${Object.keys(SN).map(k=>`<button class="tb ${k===tab?'on':''}" data-t="${k}">${SN[k]}</button>`).join('')}</div><div class="items">${SH[tab].map(x=>{const own=!x[0]||S.own[tab].includes(x[0]),on=(S.eq[tab]||'')===x[0];return `<button class="it ${on?'on':''}" data-i="${x[0]}"><span class="sw" style="${tab==='t'?'':'background:'+(x[3]||'var(--main)')}">${tab==='t'?'🏷️':''}</span><b>${x[1]}</b><small>${on?'✓ مُفعّل':own?'استخدم':'⭐ '+ARN(x[2])}</small></button>`}).join('')}</div><button class="all alt" id="cer">🎓 شهادة التقدير</button>`;
+ $('#sb').onclick=home;$('#cer').onclick=cert;document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>shop(b.dataset.t));
+ document.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const id=b.dataset.i,x=SH[tab].find(y=>y[0]===id);if(id&&!S.own[tab].includes(id)){if(avail()<x[2]){tone(220,.12,0);b.classList.add('no');return}S.spent=(S.spent||0)+x[2];S.own[tab].push(id);confetti();tone(784,.15,0)}S.eq[tab]=id;save();applyTheme();shop(tab)});
+}
+function cert(){const n=S.right||0,P=curProfile(),T=eqv('t');
+ if(n<50){$('#app').innerHTML=`<div class="top"><button class="home" id="cb">‹ رجوع</button></div><div class="end"><div class="big">${mascot('happy',120)}</div><h1>الشهادة قريبة! 🎓</h1><p class="lead">اجمع ٥٠ إجابة صحيحة لتحصل على شهادتك. متبقي ${ARN(50-n)}.</p></div>`;$('#cb').onclick=()=>shop('f');return}
+ const c=document.createElement('canvas');c.width=1200;c.height=850;const x=c.getContext('2d');
+ const draw=im=>{x.fillStyle='#FFF6E0';x.fillRect(0,0,1200,850);x.strokeStyle='#1E8A7A';x.lineWidth=14;x.strokeRect(30,30,1140,790);x.strokeStyle='#F2A900';x.lineWidth=4;x.strokeRect(54,54,1092,742);x.direction='rtl';x.textAlign='center';
+  const W=(t,y,z,col,w)=>{x.fillStyle=col;x.font=`${w||'bold'} ${z}px "Baloo Bhaijaan 2",Tahoma,sans-serif`;x.fillText(t,600,y)};
+  if(im)x.drawImage(im,550,70,100,100);
+  W('شهادة تقدير',270,86,'#1E8A7A');W('تُمنح هذه الشهادة إلى',340,36,'#5B7A74','normal');W(P.name,440,92,'#17443F');if(T[0])W('«'+T[1]+'»',500,42,'#C98A00');
+  W('لاجتهاده في تعلّم ديننا مع تطبيق «أحباب الله»',590,36,'#17443F','normal');W('وإجابته عن '+ARN(n)+' سؤالًا إجابة صحيحة وجمعه '+ARN(S.stars||0)+' نجمة',644,36,'#17443F','normal');
+  W('بارك الله فيك وجعلك من أحباب الله 🤲',730,38,'#1E8A7A');W(new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}),790,26,'#5B7A74','normal');
+  const url=c.toDataURL('image/png');
+  $('#app').innerHTML=`<div class="top"><button class="home" id="cb">‹ رجوع</button></div><h1>🎓 شهادتك</h1><img class="certimg" alt="شهادة" src="${url}"><button class="all" id="shr">مشاركة / حفظ</button><p class="lead" style="text-align:center">يمكنك أيضًا الضغط مطوّلًا على الصورة لحفظها.</p>`;
+  $('#cb').onclick=()=>shop('f');confetti();
+  $('#shr').onclick=()=>c.toBlob(bl=>{const f=new File([bl],'ahbab-allah-certificate.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'شهادتي'}).catch(()=>{});else{const a=document.createElement('a');a.href=url;a.download='ahbab-allah-certificate.png';a.click()}})};
+ const im=new Image();im.onload=()=>draw(im);im.onerror=()=>draw(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mascot('cheer',100).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+}
+const _h5=home;home=function(){_h5();applyTheme();const top=document.querySelector('#app .top');if(top&&!document.querySelector('.chip')){const P=curProfile(),f=eqv('f'),t=eqv('t');top.insertAdjacentHTML('afterend',`<button class="chip" id="shp"><span class="ring" style="background:${f[3]}"><span class="avc">${P.av}</span></span><span class="cn"><b>${P.name}</b><small>${t[0]?t[1]:'متجر النجوم'}</small></span><span class="pill">🛍️ ${ARN(avail())} ⭐</span></button>`);$('#shp').onclick=()=>shop('f')}};
+const _ge=gEnd;gEnd=function(a,b,c){_ge(a,b,c);if(gWon)confetti()};
+const _fn=finish;finish=function(){_fn();try{if(run.ok===run.list.length)confetti()}catch(e){}};
+const _pk3=pick;pick=function(b,q){_pk3(b,q);try{if(navigator.vibrate&&!S.mute)navigator.vibrate(b.classList.contains('ok')?25:[70,40,70])}catch(e){}};
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
