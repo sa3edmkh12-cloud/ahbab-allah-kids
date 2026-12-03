@@ -111,6 +111,10 @@ body{background:radial-gradient(1100px 460px at 50% -140px,rgba(30,138,122,.18),
 .it .sw{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--line);font-size:22px}.it small{color:var(--sub);font-weight:700}
 .certimg{width:100%;border-radius:14px;border:1.5px solid var(--line);box-shadow:var(--sh);margin-bottom:10px}
 .cf{position:fixed;top:-14px;width:10px;height:14px;z-index:200;pointer-events:none;animation:cf 1.9s ease-in forwards}@keyframes cf{to{transform:translateY(108vh) rotate(720deg)}}
+
+.bw{font-size:46px;font-weight:800;text-align:center;letter-spacing:6px;margin:10px 0 14px;min-height:64px;direction:rtl;color:var(--main)}
+.pic{font-size:96px;text-align:center;line-height:1.2;margin:6px 0 10px}
+.tf2{display:flex;gap:10px;margin-top:12px}.tf2 button{flex:1}.yes{background:linear-gradient(135deg,#2E9E4F,#1F7A3A)}.no2{background:linear-gradient(135deg,#E5484D,#B83237)}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -1671,6 +1675,61 @@ const _h5=home;home=function(){_h5();applyTheme();const top=document.querySelect
 const _ge=gEnd;gEnd=function(a,b,c){_ge(a,b,c);if(gWon)confetti()};
 const _fn=finish;finish=function(){_fn();try{if(run.ok===run.list.length)confetti()}catch(e){}};
 const _pk3=pick;pick=function(b,q){_pk3(b,q);try{if(navigator.vibrate&&!S.mute)navigator.vibrate(b.classList.contains('ok')?25:[70,40,70])}catch(e){}};
+</script>
+<script>
+const WD=[[['نور','💡'],['دين','🕌'],['علم','📚'],['ذكر','📿'],['صوم','🌙'],['جنة','🌳']],[['صلاة','🧎'],['زكاة','💰'],['كعبة','🕋'],['مسجد','🕌'],['قرآن','📖'],['محمد','💚']],[['إيمان','❤️'],['رمضان','🌙'],['الجنة','🌳'],['الصبر','⏳'],['الصدق','🤝'],['الحمد','🤲']],[['الأذان','📢'],['الصلاة','🧎'],['المسجد','🕌'],['القرآن','📖'],['الرحمن','💫'],['الزكاة','💰']],[['الإسلام','🕌'],['المدينة','🌴'],['الصحابة','🤝'],['الأنبياء','🌟'],['الرسالة','✉️'],['الإيمان','❤️']]];
+const PB=[['🕌','مسجد'],['📖','مصحف'],['🌙','هلال'],['🕋','كعبة'],['🐪','جمل'],['🌴','نخلة'],['🌧️','مطر'],['☀️','شمس'],['⭐','نجمة'],['🌳','شجرة'],['🐑','خروف'],['🐎','حصان'],['🍇','عنب'],['🥛','لبن'],['🍯','عسل'],['🌹','وردة'],['🏔️','جبل'],['🌊','بحر'],['📿','مسبحة'],['🐜','نملة'],['🐝','نحلة'],['🐘','فيل'],['🐄','بقرة'],['🫒','زيتون']];
+const GM2=new Map([[gMem,'m'],[gStar,'s'],[gNum,'n']]);
+function games(back){
+ const L=[['g1','🧠','لعبة الذاكرة','m',gMem],['g2','⭐','اصطد النجوم','s',gStar],['g3','🔢','رتّب الأرقام','n',gNum],['g4','🔤','رتّب الحروف','w',gWord],['g5','🖼️','ما اسم الصورة؟','p',gPic],['g6','⚡','صح أم خطأ سريع','f',gFast]];
+ $('#app').innerHTML=`<div class="top"><button class="home" id="bk">‹ رجوع</button></div><h1>🎮 اختر لعبة</h1><p class="lead">كلما فزت يصبح المستوى التالي أصعب وأمتع.</p><div class="gl">${L.map(g=>`<button class="gm" id="${g[0]}"><span>${g[1]}</span><b>${g[2]}</b><small>المستوى ${ARN(gLv(g[3]))}</small></button>`).join('')}</div>`;
+ $('#bk').onclick=back;L.forEach(g=>$('#'+g[0]).onclick=()=>g[4](()=>games(back)));
+}
+function gEnd(msg,again,back){
+ S.gl=S.gl||{m:1,s:1,n:1};const k=GM2.get(again)||'n',up=gWon;
+ if(up){S.gl[k]=Math.min(12,gLv(k)+1);S.stars++}
+ save();say(up?'أحسنت':'حاول مرة أخرى',up?[523,659,784]:[330,262]);
+ $('#app').innerHTML=`<div class="end"><div class="big pop">${up?'🎉':'💪'}</div><h1>${msg}</h1><p class="lead">${up?'حصلت على نجمة ⭐ وفتحت المستوى '+ARN(S.gl[k])+' 🚀':'قريب جدًا! حاول مرة أخرى للوصول للمستوى التالي'}</p><button class="all" id="ag">${up?'المستوى التالي':'حاول مرة أخرى'}</button><button class="all alt" id="bk">رجوع</button></div>`;
+ $('#ag').onclick=()=>again(back);$('#bk').onclick=back;if(up)confetti();
+}
+function gWord(back){
+ const L=gLv('w'),tier=Math.min(4,(L-1)>>1),rounds=Math.min(5,2+Math.ceil(L/3)),sd=Date.now()%999983,ws=sshuffle(WD[tier],sd).slice(0,rounds);let r=0,mis=0,used=[],lt=[];
+ const next=()=>{const w=ws[r][0];lt=sshuffle([...w],sd+r+mis*7);if(lt.join('')===w)lt.reverse();used=[];draw()};
+ const draw=()=>{const [w,h]=ws[r];$('#app').innerHTML=`<div class="top"><button class="home" id="bk">‹ رجوع</button><span class="pill">${ARN(r+1)} / ${ARN(rounds)}</span></div><h1>🔤 رتّب الحروف</h1><p class="lead">المستوى ${ARN(L)} · كوّن الكلمة: ${h}</p><div class="bw">${used.map(i=>lt[i]).join('')}${'＿'.repeat(w.length-used.length)}</div><div class="mem3">${lt.map((c,i)=>`<button class="card" data-i="${i}" ${used.includes(i)?'disabled':''}>${c}</button>`).join('')}</div><button class="all alt" id="un">↩ تراجع</button>`;
+  $('#bk').onclick=back;$('#un').onclick=()=>{used.pop();draw()};
+  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{used.push(+el.dataset.i);const cur=used.map(i=>lt[i]).join('');
+   if(used.length<w.length){tone(600,.05,0);return draw()}
+   if(cur===w){tone(784,.15,0);$('.bw').textContent=cur;r++;setTimeout(()=>{if(r>=rounds){gWon=mis<=3;gEnd('أحسنت! كوّنت كل الكلمات',gWord,back)}else next()},650)}
+   else{mis++;tone(220,.15,0);used=[];draw()}})};
+ next();
+}
+function gPic(back){
+ const L=gLv('p'),rounds=Math.min(12,6+L),no=Math.min(6,2+Math.ceil(L/2)),sec=L>=3?Math.max(3,9-L*.5):0,sd=Date.now()%999983,qs=sshuffle(PB,sd).slice(0,rounds);let r=0,ok=0,TM;
+ const stop=()=>clearTimeout(TM);
+ const show=()=>{const [e,n]=qs[r],ch=sshuffle([n].concat(sshuffle(PB.filter(x=>x[1]!==n).map(x=>x[1]),sd+r).slice(0,no-1)),sd+r*3);
+  $('#app').innerHTML=`<div class="top"><button class="home" id="bk">‹ رجوع</button><span class="pill">${ARN(r+1)} / ${ARN(rounds)}</span><span class="pill">✅ ${ARN(ok)}</span></div><h1>🖼️ ما اسم الصورة؟</h1><p class="lead">المستوى ${ARN(L)}${sec?' · عندك '+ARN(Math.round(sec))+' ثوانٍ':''}</p><div class="pic">${e}</div>${sec?'<div class="bar"><i id="tb"></i></div>':''}<div>${ch.map(c=>`<button class="opt" data-c="${c}">${c}</button>`).join('')}</div>`;
+  $('#bk').onclick=()=>{stop();back()};
+  const ans=c=>{stop();const g=c===n;if(g){ok++;tone(784,.12,0)}else tone(220,.15,0);
+   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.c===n)b.classList.add('ok');else if(b.dataset.c===c)b.classList.add('bad')});
+   setTimeout(()=>{r++;if(r>=rounds){gWon=ok>=Math.ceil(rounds*.7);gEnd('أجبت عن '+ARN(ok)+' من '+ARN(rounds),gPic,back)}else show()},g?700:1500)};
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>ans(b.dataset.c));
+  const t=$('#tb');if(t){t.style.transition='none';t.style.width='100%';void t.offsetWidth;t.style.transition='width '+sec+'s linear';t.style.width='0%';TM=setTimeout(()=>ans(null),sec*1000)}};
+ show();
+}
+function gFast(back){
+ const L=gLv('f'),rounds=Math.min(16,6+L),sec=Math.max(3,9-L*.5),sd=Date.now()%999983,pool=sshuffle(Q.filter(x=>x.q.length<=60&&x.a.length<=24),sd).slice(0,rounds);let r=0,ok=0,TM;
+ const stop=()=>clearTimeout(TM);
+ const show=()=>{const x=pool[r],tr=(sd+r)%2===0,sh=tr?x.a:x.w[(sd+r)%3];
+  $('#app').innerHTML=`<div class="top"><button class="home" id="bk">‹ رجوع</button><span class="pill">${ARN(r+1)} / ${ARN(rounds)}</span><span class="pill">✅ ${ARN(ok)}</span></div><h1>⚡ صح أم خطأ؟</h1><p class="lead">المستوى ${ARN(L)} · قرّر بسرعة!</p><div class="bar"><i id="tb"></i></div><div class="q"><div class="pic" style="font-size:64px">${x.em||'❓'}</div><p style="font-size:22px;font-weight:800;text-align:center">${x.q}</p><p style="font-size:26px;font-weight:800;text-align:center;color:var(--main)">«${sh}»</p></div><div class="tf2"><button class="all yes" id="y">✅ صح</button><button class="all no2" id="n">❌ خطأ</button></div>`;
+  $('#bk').onclick=()=>{stop();back()};
+  const ans=v=>{stop();const g=v===tr;if(g){ok++;tone(784,.12,0)}else tone(220,.15,0);document.querySelectorAll('.tf2 button').forEach(b=>b.disabled=true);
+   $('.q').insertAdjacentHTML('beforeend','<div class="cor">'+(g?'✅ أحسنت':'الإجابة الصحيحة: <b>'+x.a+'</b>')+'</div>');
+   setTimeout(()=>{r++;if(r>=rounds){gWon=ok>=Math.ceil(rounds*.75);gEnd('أصبت '+ARN(ok)+' من '+ARN(rounds),gFast,back)}else show()},g?800:2000)};
+  $('#y').onclick=()=>ans(true);$('#n').onclick=()=>ans(false);
+  const t=$('#tb');t.style.transition='none';t.style.width='100%';void t.offsetWidth;t.style.transition='width '+sec+'s linear';t.style.width='0%';TM=setTimeout(()=>ans(null),sec*1000)};
+ show();
+}
+GM2.set(gWord,'w').set(gPic,'p').set(gFast,'f');
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
