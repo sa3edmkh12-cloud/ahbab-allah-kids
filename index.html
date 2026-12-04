@@ -1767,5 +1767,133 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
 <script>
 (function(){const _ask=ask;ask=function(){const r=_ask.apply(this,arguments);try{window.scrollTo(0,0)}catch(e){}return r}})();
 </script>
+<style>
+/* شريط النتيجة + الوسائل المساعدة */
+.scr{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.scr .sg,.scr .sb{flex:none;font-weight:800;font-size:17px;padding:1px 10px;border-radius:999px;line-height:1.5}
+.scr .sg{background:#E3F6EA;color:#17703F}
+.scr .sb{background:#FDE7E7;color:#B83232}
+.seg{flex:1;display:flex;gap:3px}
+.seg i{flex:1;height:10px;border-radius:99px;background:var(--line);transition:background .25s}
+.seg i.g{background:#2EB872}
+.seg i.b{background:#E5484D}
+.seg i.s{background:#B8B8B8}
+.seg i.cur{background:var(--gold)}
+.tls{display:flex;gap:6px;margin:0 0 8px}
+.tls button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:4px 3px;border:2px solid var(--line);border-radius:16px;background:var(--card);font:inherit;font-weight:800;font-size:19px;line-height:1.1}
+.tls button small{font-size:12px;font-weight:700}
+.tls button:disabled,.tls button.used{opacity:.38}
+.opt.cut{opacity:.22;text-decoration:line-through}
+</style>
+<script>
+/* ===== وسائل مساعدة (3 في كل مستوى) + شريط الصح والخطأ ===== */
+(function(){
+  const AR=n=>Number(n).toLocaleString('ar-EG');
+  const TOOLS=[['c','✂️','احذف إجابتين'],['h','💡','تلميح'],['s','⏭️','تخطَّ السؤال']];
+
+  function firstLetter(a){
+    a=String(a==null?'':a).trim().replace(/^ال/,'');
+    return a.charAt(0)||'؟';
+  }
+
+  function paint(){
+    const seg=document.getElementById('seg');
+    if(!seg||!run||!run.list)return;
+    const res=run.res||[];
+    let g=0,b=0,h='';
+    run.list.forEach((_,j)=>{
+      const r=res[j];
+      if(r==='g')g++;else if(r==='b')b++;
+      h+='<i class="'+(r||(j===run.i?'cur':''))+'"></i>';
+    });
+    seg.innerHTML=h;
+    const nG=document.getElementById('nG'),nB=document.getElementById('nB');
+    if(nG)nG.textContent=AR(g);
+    if(nB)nB.textContent=AR(b);
+    const T=run.tools||{};
+    document.querySelectorAll('#tls button').forEach(x=>{
+      const used=!!T[x.dataset.t];
+      x.classList.toggle('used',used);
+      x.disabled=used||!!run.answered;
+    });
+  }
+
+  function decorate(){
+    if(!run||!run.list||!run.list[run.i])return;
+    run.res=run.res||[];
+    run.tools=run.tools||{c:0,h:0,s:0};
+    run.okStart=run.ok;
+    run.answered=false;
+    if(document.getElementById('scr'))return;
+    const anchor=document.querySelector('#app .bar')||document.querySelector('#app .top');
+    if(!anchor)return;
+    anchor.insertAdjacentHTML('afterend',
+      "<div id='scr' class='scr'><span class='sg'>✅ <b id='nG'>٠</b></span><div class='seg' id='seg'></div><span class='sb'>❌ <b id='nB'>٠</b></span></div>"+
+      "<div id='tls' class='tls'>"+TOOLS.map(t=>"<button data-t='"+t[0]+"'>"+t[1]+"<small>"+t[2]+"</small></button>").join('')+"</div>");
+    paint();
+  }
+
+  function refresh(){
+    if(!document.getElementById('scr')||!run||!run.list||!run.res)return;
+    const right=run.ok>run.okStart;
+    const done=right||!!document.querySelector('#app .opt.bad');
+    if(done&&!run.res[run.i]){run.res[run.i]=right?'g':'b';run.answered=true}
+    paint();
+  }
+
+  function say2(m){try{msg('🐦',m,'')}catch(e){}}
+
+  function useTool(t){
+    if(!run||!run.list||run.answered)return;
+    const q=run.list[run.i],T=run.tools;
+    if(!q||T[t])return;
+    if(t==='c'){
+      if(q.kind==='tf'||q.kind==='ord'){
+        say2('هذه الوسيلة تعمل في الأسئلة ذات الاختيارات فقط، جرّب وسيلة أخرى 😊');
+        return;
+      }
+      const wrong=shuffle([...document.querySelectorAll('#app .opt')].filter(b=>b.dataset.o!==q.a&&!b.disabled));
+      if(wrong.length<3){say2('لا يمكن حذف إجابات من هذا السؤال');return}
+      wrong.slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('cut')});
+      T.c=1;say2('حذفنا إجابتين خاطئتين ✂️ اختر الآن!');
+    }else if(t==='h'){
+      let m;
+      if(q.kind==='ord'){
+        const k=document.querySelectorAll('#app .opt.ok').length;
+        m='💡 التالي في الترتيب هو: «'+q.items[Math.min(k,q.items.length-1)]+'»';
+      }else if(q.kind==='tf'){
+        m='💡 الكلمة الصحيحة تبدأ بحرف «'+firstLetter(q.a)+'» — قارنها بالإجابة المقترحة';
+      }else{
+        m='💡 الإجابة الصحيحة تبدأ بحرف «'+firstLetter(q.a)+'»';
+      }
+      T.h=1;say2(m);try{speak(m.replace('💡 ',''))}catch(e){}
+    }else if(t==='s'){
+      T.s=1;
+      clearTimeout(timer);
+      run.res[run.i]='s';
+      const last=run.i===run.list.length-1;
+      if(last)finish();else{run.i++;ask()}
+      return;
+    }
+    paint();
+  }
+
+  document.addEventListener('click',e=>{
+    const t=e.target&&e.target.closest?e.target:null;
+    if(!t)return;
+    const tb=t.closest('#tls button');
+    if(tb){if(!tb.disabled)useTool(tb.dataset.t);return}
+    if(t.closest('#app .opt'))setTimeout(refresh,40);
+  });
+
+  const _ask=ask;
+  ask=function(){
+    const r=_ask.apply(this,arguments);
+    try{decorate()}catch(e){}
+    return r;
+  };
+})();
+</script>
+
 </body>
 </html>
